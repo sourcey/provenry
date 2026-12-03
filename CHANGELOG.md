@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Two `signature` algorithms in exchange records: `coinbase-cdp-jwt`, a
+  Coinbase CDP API key's JWT, a bearer in `authorization` binding the request's
+  method, host and path; and `coinbase-cdp-wallet-jwt`, a CDP wallet secret's
+  JWT in `x-wallet-auth`, binding those and a hash of the request's JSON body.
+
 ## 0.4.0 - 2026-12-03
 
 ### Added

@@ -279,6 +279,34 @@ test("a signing credential is recorded as its algorithm and the header its signa
   );
 });
 
+test("a request two keys sign is recorded as each algorithm and the header its signature travelled in", () => {
+  const signatures = [
+    {
+      handle_digest: digest({ handle: "cdp-api-key" }),
+      scheme: "signature" as const,
+      algorithm: "coinbase-cdp-jwt" as const,
+      header_name: "authorization",
+    },
+    {
+      handle_digest: digest({ handle: "cdp-wallet-secret" }),
+      scheme: "signature" as const,
+      algorithm: "coinbase-cdp-wallet-jwt" as const,
+      header_name: "x-wallet-auth",
+    },
+  ];
+  const request = {
+    ...responded.request,
+    header_names: ["authorization", "content-type", "x-wallet-auth"],
+    credentials: signatures,
+  };
+  const sealed = sealExchangeRecord({ ...responded, request });
+  assert.deepEqual(verifyExchangeRecord(sealed), sealed);
+  assert.deepEqual(signatures.map(credentialCarrier), [
+    "header:authorization",
+    "header:x-wallet-auth",
+  ]);
+});
+
 test("a status outside the defined classes is still the response a service gave", () => {
   const refused = sealExchangeRecord({
     ...responded,

@@ -48,8 +48,18 @@ const body = z
   })
   .strict();
 
-/** How a held key signs a request. The key never travels; its signature does. */
-export const SIGNATURE_ALGORITHMS = ["aws4-hmac-sha256"] as const;
+/**
+ * How a held key signs a request. The key never travels; its signature does.
+ * `aws4-hmac-sha256` is AWS Signature Version 4. `coinbase-cdp-jwt` is a
+ * Coinbase CDP API key's JWT, a bearer binding the request's method, host and
+ * path; `coinbase-cdp-wallet-jwt` is a CDP wallet secret's JWT, binding those
+ * and a hash of the request's JSON body.
+ */
+export const SIGNATURE_ALGORITHMS = [
+  "aws4-hmac-sha256",
+  "coinbase-cdp-jwt",
+  "coinbase-cdp-wallet-jwt",
+] as const;
 
 /**
  * One credential a request carried: the digest of its custody handle id (the
