@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A `signature` credential in exchange records: a held key that signs the
+  request (`SIGNATURE_ALGORITHMS`, today `aws4-hmac-sha256`) is recorded as its
+  handle digest, its algorithm and the header its signature travelled in. The
+  key itself never travels.
+
 ## 0.3.0 - 2026-10-25
 
 ### Added

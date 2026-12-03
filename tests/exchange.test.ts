@@ -236,6 +236,49 @@ test("query credentials are recorded only as a handle digest in one named parame
     );
 });
 
+test("a signing credential is recorded as its algorithm and the header its signature travelled in", () => {
+  const credential = {
+    handle_digest: digest({ handle: "signing-key" }),
+    scheme: "signature" as const,
+    algorithm: "aws4-hmac-sha256" as const,
+    header_name: "authorization",
+  };
+  const request = {
+    ...responded.request,
+    header_names: ["authorization", "content-type", "x-amz-content-sha256", "x-amz-date"],
+    credentials: [credential],
+  };
+  const sealed = sealExchangeRecord({ ...responded, request });
+  assert.deepEqual(verifyExchangeRecord(sealed), sealed);
+  assert.equal(credentialCarrier(credential), "header:authorization");
+  assert.throws(
+    () =>
+      sealExchangeRecord({
+        ...responded,
+        request: { ...request, header_names: ["content-type", "x-amz-date"] },
+      }),
+    /header the request sent/u,
+  );
+  assert.throws(() =>
+    sealExchangeRecord({
+      ...responded,
+      request: { ...request, credentials: [{ ...credential, algorithm: "hmac-sha1" as never }] },
+    }),
+  );
+  // One signature per header: a bearer token cannot travel in the header a signature took.
+  assert.throws(
+    () =>
+      sealExchangeRecord({
+        ...responded,
+        request: {
+          ...request,
+          credentials: [credential, { ...responded.request.credentials[0] }] as never,
+        },
+      }),
+    /one per header/u,
+  );
+});
+
 test("a status outside the defined classes is still the response a service gave", () => {
   const refused = sealExchangeRecord({
     ...responded,

@@ -48,10 +48,14 @@ const body = z
   })
   .strict();
 
+/** How a held key signs a request. The key never travels; its signature does. */
+export const SIGNATURE_ALGORITHMS = ["aws4-hmac-sha256"] as const;
+
 /**
  * One credential a request carried: the digest of its custody handle id (the
  * handle and its secret stay in custody), its scheme, and the header or form
- * field that carried it.
+ * field that carried it. A signing credential carries a signature its key made
+ * over the request, never the key.
  */
 const credential = z.union([
   z
@@ -73,6 +77,14 @@ const credential = z.union([
       handle_digest: digestSchema,
       scheme: z.literal("query"),
       parameter: formField,
+    })
+    .strict(),
+  z
+    .object({
+      handle_digest: digestSchema,
+      scheme: z.literal("signature"),
+      algorithm: z.enum(SIGNATURE_ALGORITHMS),
+      header_name: headerName,
     })
     .strict(),
 ]);
